@@ -59,7 +59,7 @@ for spec in [
     try: report(*spec)
     except HTTPError as error: write(spec[0]+'-error', error.read().decode())
 
-goals = sorted({int(p['GoalId']) for row in c['Campaigns'] for key in ('TextCampaign','UnifiedCampaign')
+goals = sorted({282102487,282164056,294238764} | {int(p['GoalId']) for row in c['Campaigns'] for key in ('TextCampaign','UnifiedCampaign')
                 for p in (row.get(key,{}).get('PriorityGoals') or {}).get('Items',[])})
 for start in range(0,len(goals),10):
     try: report(f'goals-{start}','CUSTOM_REPORT',campaign_fields,goals[start:start+10])
