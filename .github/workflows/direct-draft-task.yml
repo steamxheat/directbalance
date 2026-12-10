@@ -1,0 +1,38 @@
+name: Direct draft preparation
+on:
+  workflow_dispatch:
+    inputs:
+      requests:
+        description: JSON request list
+        type: string
+        required: true
+        default: '[]'
+      create_draft:
+        type: choice
+        options: ['no', 'yes']
+        default: 'no'
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install Pillow==12.0.0
+      - run: python direct_fabric_audit.py
+        env:
+          YANDEX_DIRECT_TOKEN: ${{ secrets.YANDEX_DIRECT_TOKEN }}
+          DRAFT_REVISION_KEY: ${{ secrets.DIRECT_DRAFT_TASK_KEY }}
+          CLIENT_LOGIN: e-20086596
+          REQUESTS_JSON: ${{ inputs.requests }}
+          CREATE_DRAFT: ${{ inputs.create_draft }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: direct-draft-output
+          path: draft-output/
+          retention-days: 1
