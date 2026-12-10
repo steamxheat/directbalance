@@ -17,7 +17,7 @@ def write(name, data):
 def report(name, kind, fields, goals=None):
     params = {'SelectionCriteria': {'DateFrom': '2026-11-12', 'DateTo': '2026-12-09',
         'Filter': [{'Field':'CampaignId','Operator':'IN','Values':[str(cid) for cid in CAMPAIGNS]}]},
-        'FieldNames': fields, 'ReportName': f'fabric-20261210-{name}',
+        'FieldNames': fields, 'ReportName': f'fabric-20261210-website-goals-{name}',
         'ReportType': kind, 'DateRangeType': 'CUSTOM_DATE', 'Format': 'TSV', 'IncludeVAT': 'YES'}
     if goals:
         params.update(Goals=goals, AttributionModels=['LSC'])
@@ -54,7 +54,6 @@ for service, fields, extra in [
 
 campaign_fields=['Date','CampaignId','AdNetworkType','Impressions','Clicks','Cost','Conversions']
 for spec in [
-    ('daily','CUSTOM_REPORT',campaign_fields,None),
     ('queries','SEARCH_QUERY_PERFORMANCE_REPORT',['CampaignId','AdGroupId','Query','Criterion','Impressions','Clicks','Cost','Conversions'],None)]:
     try: report(*spec)
     except HTTPError as error: write(spec[0]+'-error', error.read().decode())
