@@ -59,8 +59,19 @@ for spec in [
     try: report(*spec)
     except HTTPError as error: write(spec[0]+'-error', error.read().decode())
 
-goals = sorted({int(p['Id']) for row in c['Campaigns'] for key in ('TextCampaign','UnifiedCampaign')
+goals = sorted({int(p['GoalId']) for row in c['Campaigns'] for key in ('TextCampaign','UnifiedCampaign')
                 for p in (row.get(key,{}).get('PriorityGoals') or {}).get('Items',[])})
 for start in range(0,len(goals),10):
     try: report(f'goals-{start}','CUSTOM_REPORT',campaign_fields,goals[start:start+10])
     except HTTPError as error: write(f'goals-{start}-error', error.read().decode())
+
+for counter in (62985049,106930644):
+    url=f'https://api-metrika.yandex.net/management/v1/counter/{counter}/goals'
+    for token in filter(None, [os.getenv('YANDEX_METRIKA_TOKEN'),os.environ['YANDEX_DIRECT_TOKEN']]):
+        try:
+            with urlopen(Request(url,headers={'Authorization':'OAuth '+token}),timeout=30) as r:
+                goals = json.load(r)['goals']
+            write(f'metrika-{counter}', [{k:g.get(k) for k in ('id','name','type','conditions','is_retargeting')} for g in goals])
+            break
+        except HTTPError as error:
+            write(f'metrika-{counter}-error', {'status':error.code})

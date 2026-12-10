@@ -26,6 +26,8 @@ jobs:
       - run: python direct_fabric_audit.py
         env:
           YANDEX_DIRECT_TOKEN: ${{ secrets.YANDEX_DIRECT_TOKEN }}
+          YANDEX_METRIKA_TOKEN: ${{ secrets.YANDEX_METRIKA_TOKEN }}
+
           DRAFT_REVISION_KEY: ${{ secrets.DIRECT_DRAFT_TASK_KEY }}
           CLIENT_LOGIN: e-20086596
           REQUESTS_JSON: ${{ inputs.requests }}
